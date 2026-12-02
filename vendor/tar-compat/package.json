@@ -1,0 +1,10 @@
+{
+  "name": "@buchausleihe/tar-compat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.cjs",
+  "dependencies": {
+    "tar-v8": "npm:tar@8.0.5"
+  }
+}

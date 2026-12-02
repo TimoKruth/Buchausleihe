@@ -51,7 +51,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.57.0",
-    "picomatch": "file:vendor/picomatch"
+    "picomatch": "file:vendor/picomatch",
+    "tar": "file:vendor/tar-compat"
   },
   "overrides": {
     "@angular-devkit/build-angular": {
@@ -82,7 +83,8 @@
     "ip-address": "10.7.6",
     "undici@>=6.0.0 <7.0.0": "6.29.1",
     "websocket-driver@<0.8.1": "0.8.1",
-    "terser@>=5.0.0 <5.51.3": "5.51.3"
+    "terser@>=5.0.0 <5.51.3": "5.51.3",
+    "tar@>=7.0.0 <8.0.0": "$tar"
   },
   "packageManager": "npm@11.20.0",
   "engines": {
