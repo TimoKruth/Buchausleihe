@@ -108,3 +108,38 @@ test('Baqend CLI discovers and uploads the selected fixture files', async (t) =>
     { path: '/fixture/one.txt', data: 'one.txt' },
   ]);
 });
+
+test('Karma discovers files and reads their timestamps without starting a browser', async (t) => {
+  const { EventEmitter } = require('node:events');
+  const FileList = require('karma/lib/file-list');
+  const cwd = fixture(t);
+  const included = path.join(cwd, 'included.spec.js');
+  const excluded = path.join(cwd, 'excluded.spec.js');
+  fs.writeFileSync(included, 'fixture');
+  fs.writeFileSync(excluded, 'fixture');
+
+  const fileList = new FileList(
+    [{ pattern: path.join(cwd, '*.spec.js'), included: true, served: true }],
+    [excluded],
+    new EventEmitter(),
+    async () => {},
+  );
+  const files = await fileList.refresh();
+  assert.deepEqual(files.served.map((file) => file.originalPath), [included]);
+  assert.deepEqual(files.included[0].mtime, fs.statSync(included).mtime);
+});
+
+test('legacy Rimraf consumers retain synchronous and callback glob matching', async (t) => {
+  const { createRequire } = require('node:module');
+  const { promisify } = require('node:util');
+  const requireFromKarma = createRequire(require.resolve('karma/package.json'));
+  const requireFromCoverage = createRequire(require.resolve('istanbul-lib-source-maps/package.json'));
+  const cwd = fixture(t);
+  for (const name of ['async.tmp', 'sync.tmp', 'keep.txt']) {
+    fs.writeFileSync(path.join(cwd, name), 'fixture');
+  }
+
+  await promisify(requireFromKarma('rimraf'))(path.join(cwd, 'async.{tmp,log}'));
+  requireFromCoverage('rimraf').sync(path.join(cwd, 'sync.{tmp,log}'));
+  assert.deepEqual(fs.readdirSync(cwd), ['keep.txt']);
+});
