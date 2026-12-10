@@ -61,6 +61,7 @@
       "http-proxy-middleware@3.0.7": "3.0.11"
     },
     "@angular/build": {
+      "beasties": "0.5.5",
       "undici": "7.30.1",
       "vite": "7.3.7"
     },
