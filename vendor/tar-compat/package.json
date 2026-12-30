@@ -5,6 +5,6 @@
   "type": "commonjs",
   "main": "index.cjs",
   "dependencies": {
-    "tar-v8": "npm:tar@8.0.5"
+    "tar-v8": "npm:tar@8.2.3"
   }
 }
