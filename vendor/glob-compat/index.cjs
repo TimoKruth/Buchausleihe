@@ -1,7 +1,8 @@
 const { lstatSync, statSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { Readable } = require('node:stream');
 const { callbackify } = require('node:util');
-const patchedGlob = require('glob-v14');
+const patchedGlob = require('glob-v15');
 const { glob, globSync, hasMagic } = patchedGlob;
 
 const legacyDefaults = {
@@ -41,6 +42,8 @@ class Glob extends patchedGlob.Glob {
 
 module.exports = Object.assign(find, patchedGlob, {
   Glob,
+  // Glob 15 exposes an async iterator in place of its stream API.
+  globStream: (pattern, options) => Readable.from(patchedGlob.globIterate(pattern, options)),
   sync: (pattern, options) => sortMatches(globSync(pattern, { ...legacyDefaults, ...options }), options),
   hasMagic: (pattern, options) => hasMagic(pattern, { ...legacyDefaults, ...options }),
 });
