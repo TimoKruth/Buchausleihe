@@ -31,6 +31,17 @@ test('glob preserves file discovery across its Node APIs', async (t) => {
   assert.deepEqual(await collect(glob.globStream('**/*.txt', options)), expected);
 });
 
+test('literal glob prefixes respect ignored ancestor directories', async (t) => {
+  const cwd = fixture(t);
+  fs.mkdirSync(path.join(cwd, 'excluded', 'nested'), { recursive: true });
+  fs.writeFileSync(path.join(cwd, 'excluded', 'nested', 'file.txt'), 'fixture');
+  const pattern = 'excluded/nested/*.txt';
+  const ignore = { childrenIgnored: (dir) => dir.name === 'excluded' };
+  assert.equal(glob.globSync(pattern, { cwd }).length, 1);
+  assert.deepEqual(glob.globSync(pattern, { cwd, ignore }), []);
+  assert.deepEqual(await collect(glob.globStream(pattern, { cwd, ignore })), []);
+});
+
 test('Node package tooling preserves discovery, cache verification and ignore rules', async (t) => {
   const cwd = fixture(t);
   fs.mkdirSync(path.join(cwd, 'bin'));
